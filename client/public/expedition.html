@@ -161,6 +161,8 @@
     <input type="file" id="file" accept="image/jpeg,image/png" />
   </label>
 
+  <div class="btnrow"><a href="./?library=1"><button class="ghost">Library</button></a><a href="./"><button class="ghost">Open in the workbench</button></a></div>
+
   <div id="stage"></div>
 
   <footer>
@@ -265,7 +267,10 @@ async function api(action, args) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ action, args }),
   });
-  const body = await res.json();
+  let body;
+  try { body = await res.json(); } catch {
+    throw new Error(res.status === 413 ? "That image is too large to upload — try one under ~10 MB." : "The server gave an unexpected answer (HTTP " + res.status + "). Please try again.");
+  }
   if (!res.ok || body.error) throw new Error(body.error || `Action ${action} failed (${res.status}).`);
   return body;
 }
@@ -353,7 +358,7 @@ async function runSample(id) {
   });
 }
 
-function fileToBase64(file) {
+function readFileBase64(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => {
@@ -365,6 +370,27 @@ function fileToBase64(file) {
     r.onerror = () => reject(new Error("Could not read that file."));
     r.readAsDataURL(file);
   });
+}
+
+async function fileToBase64(file) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxEdge = 1600;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    if (scale >= 1) return await readFileBase64(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx2d = canvas.getContext("2d");
+    if (!ctx2d) return await readFileBase64(file);
+    ctx2d.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.87);
+    const dataBase64 = (dataUrl.split(",")[1] || "");
+    if (!dataBase64) return await readFileBase64(file);
+    return { dataBase64, mimeType: "image/jpeg" };
+  } catch {
+    return await readFileBase64(file);
+  }
 }
 
 async function runLive(file) {
@@ -388,7 +414,7 @@ async function runLive(file) {
     } catch {}
     stage.innerHTML += `<div class="panel seal-panel">${verdictHTML(rs.verdict, rs.verdictSummary)}${sourcesHTML(rs.sources)}
       <p class="meta">${rs.queries && rs.queries.length ? "Searched for: " + rs.queries.map(esc).join(" · ") + "<br>" : ""}${esc(costNote)}</p>
-      <div class="btnrow"><a href="./"><button class="ghost">Open in the workbench</button></a><button class="ghost" id="dossierL">Download report</button></div>
+      <div class="btnrow"><a href="./"><button class="ghost">Open in the workbench</button></a><a href="./?library=1"><button class="ghost">Library</button></a><button class="ghost" id="dossierL">Download report</button></div>
       <div class="askrow"><input id="askq" maxlength="1000" placeholder="Ask about this scan — or dig deeper" /><button class="act" id="askbtn">Ask</button></div>
       <div class="askout" id="askout"></div></div>`;
     document.getElementById("dossierL").onclick = () => downloadDossier("helmut-report-" + run.id + ".md", dossierMD({

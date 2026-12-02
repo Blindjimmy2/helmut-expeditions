@@ -36,7 +36,6 @@ import { askRunQuestion as askRun } from "../shared/ask.ts";
 import { provenanceGate } from "../shared/provenance.ts";
 import { reviewQueue, reviewRun, submitForReview } from "../shared/review.ts";
 import * as schema from "./schema.ts";
-import type { SQLVal } from "../shared/platform.ts";
 
 import { isAdmin as isAdminUser } from "../shared/review.ts";
 
@@ -44,11 +43,6 @@ function requireUser(ctx: Ctx): NonNullable<Ctx["user"]> {
   if (!ctx.user) throw Object.assign(new Error("Sign in required."), { status: 401 });
   return ctx.user;
 }
-
-// Cost-meter constants: the meter reports Ember usage only, and the event
-// window matches the hackathon build window (Nov 23, 9:00 AM ET).
-export const METER_MODEL = "muse-ember-1.0";
-export const METER_EVENT_START_MS = Date.UTC(2026, 10, 23, 14, 0, 0);
 
 // ---------------------------------------------------------------------------
 // Shared shapes
@@ -402,73 +396,6 @@ export const Actions = {
     },
   }),
 
-  liveMeter: defineAction({
-    description:
-      "Public aggregate Ember usage for the expedition cost meter. No auth, no user data — totals only.",
-    request: z.object({}),
-    response: z.object({
-      meter: z.object({
-        plates: z.number(),
-        inputTokens: z.number(),
-        outputTokens: z.number(),
-        reasoningTokens: z.number(),
-        searches: z.number(),
-        event: z.object({
-          plates: z.number(),
-          inputTokens: z.number(),
-          outputTokens: z.number(),
-          reasoningTokens: z.number(),
-          searches: z.number(),
-        }),
-      }),
-    }),
-    async handler(ctx) {
-      const raw = ctx.platform.raw;
-      const row = async (sql: string, ...params: SQLVal[]): Promise<Record<string, number>> =>
-        ((await raw.prepare(sql).get(...params)) ?? {}) as Record<string, number>;
-      const num = (r: Record<string, number>, key: string): number => r[key] ?? 0;
-      // Plate tokens join to completed runs only, so failed calls (run_id
-      // null) and Q&A ('ask') never inflate the $/plate figure.
-      const base = `FROM usage_events u JOIN runs r ON r.id = u.run_id
-        WHERE u.action IN ('transcribe','compare') AND u.model = ? AND r.status = 'complete'`;
-      const plates = num(await row(`SELECT COUNT(*) AS n FROM runs WHERE status = 'complete'`), "n");
-      const toks = await row(
-        `SELECT COALESCE(SUM(u.input_tokens),0) AS i, COALESCE(SUM(u.output_tokens),0) AS o, COALESCE(SUM(u.reasoning_tokens),0) AS r ${base}`,
-        METER_MODEL,
-      );
-      const searches = num(await row(`SELECT COUNT(*) AS n FROM usage_events WHERE action = 'search'`), "n");
-      const eplates = num(
-        await row(`SELECT COUNT(*) AS n FROM runs WHERE status = 'complete' AND created_at >= ?`, METER_EVENT_START_MS),
-        "n",
-      );
-      const etoks = await row(
-        `SELECT COALESCE(SUM(u.input_tokens),0) AS i, COALESCE(SUM(u.output_tokens),0) AS o, COALESCE(SUM(u.reasoning_tokens),0) AS r ${base} AND u.created_at >= ?`,
-        METER_MODEL,
-        METER_EVENT_START_MS,
-      );
-      const esearches = num(
-        await row(`SELECT COUNT(*) AS n FROM usage_events WHERE action = 'search' AND created_at >= ?`, METER_EVENT_START_MS),
-        "n",
-      );
-      return {
-        meter: {
-          plates,
-          inputTokens: num(toks, "i"),
-          outputTokens: num(toks, "o"),
-          reasoningTokens: num(toks, "r"),
-          searches,
-          event: {
-            plates: eplates,
-            inputTokens: num(etoks, "i"),
-            outputTokens: num(etoks, "o"),
-            reasoningTokens: num(etoks, "r"),
-            searches: esearches,
-          },
-        },
-      };
-    },
-  }),
-
   askRunQuestion: defineAction({
     description: "Per-run Q&A: answers from the run's saved outputs, optionally with fresh web searches for comparable material. Never re-reads the image.",
     request: z.object({ runId: z.number().int().positive(), question: z.string().trim().min(1).max(1000) }),
@@ -625,6 +552,75 @@ export const Actions = {
         searches: r.searches,
       }));
       return { totals: { transcribe, compare, ask, search: { calls: searchCalls } }, byDay, byRun };
+    },
+  }),
+
+  liveMeter: defineAction({
+    description: "Public cost-meter aggregates for the expedition page. No user data.",
+    request: z.object({}),
+    response: z.object({
+      meter: z.object({
+        plates: z.number(),
+        inputTokens: z.number(),
+        outputTokens: z.number(),
+        reasoningTokens: z.number(),
+        event: z
+          .object({
+            plates: z.number(),
+            inputTokens: z.number(),
+            outputTokens: z.number(),
+            reasoningTokens: z.number(),
+          })
+          .nullable(),
+      }),
+    }),
+    async handler(ctx) {
+      // Hackathon window open: Nov 23 2026 9AM ET = 14:00 UTC.
+      const WINDOW_START = Date.UTC(2026, 10, 23, 14, 0, 0);
+      const row = (await ctx.platform.raw
+        .prepare(
+          `SELECT COUNT(DISTINCT run_id) AS plates,
+          COALESCE(SUM(input_tokens),0) AS inputTokens,
+          COALESCE(SUM(output_tokens),0) AS outputTokens,
+          COALESCE(SUM(reasoning_tokens),0) AS reasoningTokens
+          FROM usage_events WHERE action IN ('transcribe','compare','ask')`,
+        )
+        .get()) as unknown as {
+        plates: number;
+        inputTokens: number;
+        outputTokens: number;
+        reasoningTokens: number;
+      };
+      const event = (await ctx.platform.raw
+        .prepare(
+          `SELECT COUNT(DISTINCT run_id) AS plates,
+          COALESCE(SUM(input_tokens),0) AS inputTokens,
+          COALESCE(SUM(output_tokens),0) AS outputTokens,
+          COALESCE(SUM(reasoning_tokens),0) AS reasoningTokens
+          FROM usage_events WHERE action IN ('transcribe','compare','ask') AND created_at >= ?`,
+        )
+        .get(WINDOW_START)) as unknown as {
+        plates: number;
+        inputTokens: number;
+        outputTokens: number;
+        reasoningTokens: number;
+      };
+      return {
+        meter: {
+          plates: row?.plates ?? 0,
+          inputTokens: row?.inputTokens ?? 0,
+          outputTokens: row?.outputTokens ?? 0,
+          reasoningTokens: row?.reasoningTokens ?? 0,
+          event: event
+            ? {
+                plates: event.plates ?? 0,
+                inputTokens: event.inputTokens ?? 0,
+                outputTokens: event.outputTokens ?? 0,
+                reasoningTokens: event.reasoningTokens ?? 0,
+              }
+            : null,
+        },
+      };
     },
   }),
 

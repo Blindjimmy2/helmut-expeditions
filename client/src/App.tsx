@@ -67,6 +67,159 @@ function formatTime(iso: string): string {
   });
 }
 
+function LandingScreen({ onDone }: { onDone: () => void }) {
+  function toLogin() {
+    document.getElementById("hr-login-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => document.getElementById("login-email")?.focus({ preventScroll: true }), 400);
+  }
+  return (
+    <div className="space-y-10 py-6">
+      <section className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--dim)]">
+          HelmutReads — blind-first transcription
+        </p>
+        <h1 className="mt-3 font-display text-4xl leading-tight text-[var(--text)] sm:text-5xl">
+          Transcribe first. Compare second.
+        </h1>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[var(--dim)]">
+          Photograph a catalog plate or manuscript page. HelmutReads transcribes it from your
+          photo alone — then cross-references published editions and shows its work. No edition
+          bias, honest gaps, every claim traceable.
+        </p>
+        <button
+          type="button"
+          onClick={toLogin}
+          className="mt-5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[#0b1526]"
+        >
+          Try it free — 10 runs, no card
+        </button>
+      </section>
+
+      <div id="hr-login-card" className="mx-auto max-w-xl scroll-mt-24">
+        <LoginScreen onDone={onDone} />
+        <p className="mt-2 text-center text-xs text-[var(--dim)]">
+          Passwordless email sign-in. Your uploads stay in your account.
+        </p>
+      </div>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-display text-lg font-bold text-[var(--accent)]">1</p>
+          <p className="mt-1 font-medium text-[var(--text)]">Drop a plate photo</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            A catalog page, a manuscript leaf, an archival photo. JPG or PNG, seconds to upload.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-display text-lg font-bold text-[var(--accent)]">2</p>
+          <p className="mt-1 font-medium text-[var(--text)]">Blind transcription</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            The model reads only your pixels — no references consulted. Uncertain bits stay marked.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-display text-lg font-bold text-[var(--accent)]">3</p>
+          <p className="mt-1 font-medium text-[var(--text)]">Research cross-check</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            Compared against published versions with links. A “no match” means no match in what was
+            checked — never “unpublished.”
+          </p>
+        </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">No edition bias</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            The reading comes from your photo, not from what an edition says it should be.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">Traceable record</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            Provenance, confidence, and verdicts on every run. Audit the decision, not just the result.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">Safe for unpublished work</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            Runs are scoped to your account. Your photos and readings stay yours.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--dim)]">Pricing</p>
+        <h2 className="mt-2 font-display text-2xl text-[var(--text)]">Start free. Pay when it earns it.</h2>
+        <div className="mt-4 grid gap-3 text-left sm:grid-cols-3">
+          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="font-medium text-[var(--text)]">Free</p>
+            <p className="mt-1 font-display text-xl text-[var(--text)]">10 runs</p>
+            <p className="mt-1 text-sm text-[var(--dim)]">Kick the tires. No card.</p>
+          </div>
+          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="font-medium text-[var(--text)]">Researcher</p>
+            <p className="mt-1 font-display text-xl text-[var(--text)]">$20/mo</p>
+            <p className="mt-1 text-sm text-[var(--dim)]">For working scholars.</p>
+          </div>
+          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+            <p className="font-medium text-[var(--text)]">Institution</p>
+            <p className="mt-1 font-display text-xl text-[var(--text)]">$100/mo</p>
+            <p className="mt-1 text-sm text-[var(--dim)]">For teams and collections.</p>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-[var(--dim)]">
+          Cancel future renewal anytime in Manage billing.
+        </p>
+      </section>
+
+      <section className="mx-auto grid max-w-2xl gap-3">
+        <div className="text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--dim)]">Questions</p>
+          <h2 className="mt-2 font-display text-2xl text-[var(--text)]">Fair questions.</h2>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">Do I need a password?</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            No. Enter your email, get a six-digit code, done.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">Who sees my uploads?</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            Only you. Runs are scoped to your signed-in account and files are stored privately.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">What if nothing matches?</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            You get an honest “no match in what was checked” with the search record — the tool never
+            claims your item is unpublished.
+          </p>
+        </div>
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <p className="font-medium text-[var(--text)]">Can I trust it for publication?</p>
+          <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">
+            Verify against your originals and the linked editions, as with any reading. HelmutReads
+            shows its work so you can check it.
+          </p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-2xl text-center">
+        <h2 className="font-display text-2xl text-[var(--text)]">Your plates are waiting.</h2>
+        <button
+          type="button"
+          onClick={toLogin}
+          className="mt-4 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[#0b1526]"
+        >
+          Try HelmutReads free
+        </button>
+      </section>
+    </div>
+  );
+}
+
 function LoginScreen({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -354,17 +507,19 @@ function ResearchView({ r, run, onSubmit, submitting }: { r: Research; run: Run;
                     rel="noreferrer"
                     className="font-medium text-[var(--accent)] underline decoration-dotted underline-offset-2"
                   >
-                    {cleanText(s.title)}
+                    {s.title}
                   </a>
                 ) : (
-                  <span className="font-medium text-[var(--text)]">{cleanText(s.title)}</span>
+                  <span className="font-medium text-[var(--text)]">{s.title}</span>
                 )}
                 {s.source && (
                   <span className="text-[var(--dim)]"> — {s.source}</span>
                 )}
                 {s.snippet && (
                   <span className="block text-xs leading-relaxed text-[var(--dim)]">
-                    {snippetPreview(s.snippet)}
+                    {s.snippet.length > 220
+                      ? `${s.snippet.slice(0, 220)}…`
+                      : s.snippet}
                   </span>
                 )}
               </li>
@@ -382,19 +537,6 @@ function ResearchView({ r, run, onSubmit, submitting }: { r: Research; run: Run;
 
 function fmtInt(n: number): string {
   return n.toLocaleString("en-US");
-}
-
-// Search-provider hygiene: Brave wraps match terms in <strong> tags and
-// leaves entities in descriptions. Parse-and-extract keeps plain text.
-function cleanText(s: string): string {
-  const d = document.createElement("div");
-  d.innerHTML = s ?? "";
-  return (d.textContent ?? "").replace(/\s+/g, " ").trim();
-}
-
-function snippetPreview(snippet: string): string {
-  const t = cleanText(snippet);
-  return t.length > 220 ? `${t.slice(0, 220)}…` : t;
 }
 
 function useStoredNumber(key: string, fallback: string): [string, (v: string) => void] {
@@ -910,16 +1052,16 @@ function AskBox({ runId }: { runId: number }) {
                       rel="noreferrer"
                       className="font-medium text-[var(--accent)] underline decoration-dotted underline-offset-2"
                     >
-                      [{i + 1}] {cleanText(s.title)}
+                      [{i + 1}] {s.title}
                     </a>
                   ) : (
                     <span className="font-medium text-[var(--text)]">
-                      [{i + 1}] {cleanText(s.title)}
+                      [{i + 1}] {s.title}
                     </span>
                   )}
                   {s.snippet && (
                     <span className="block text-xs leading-relaxed text-[var(--dim)]">
-                      {snippetPreview(s.snippet)}
+                      {s.snippet.length > 220 ? `${s.snippet.slice(0, 220)}…` : s.snippet}
                     </span>
                   )}
                 </li>
@@ -1122,6 +1264,18 @@ export function App() {
     if (runsQuery.error) void meQuery.refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runsQuery.error]);
+
+  // Deep link from the expedition page: ?library=1 opens the run library.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("library") === "1") {
+      setLibraryOpen(true);
+      params.delete("library");
+      const clean = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}${window.location.hash}`;
+      window.history.replaceState(null, "", clean);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const logoutMutation = useMutation({
     mutationFn: async () => await api.logout({}),
@@ -1334,9 +1488,11 @@ export function App() {
       )}
       <div ref={threadRef} className="flex-1 overflow-y-auto">
         <main className={`mx-auto w-full max-w-2xl px-4 pb-6 ${libraryOpen ? "lg:mr-96" : ""}`}>
-          {/* Lead: the method, stated once, briefly. */}
-          <header className="pb-2 pt-6">
-            <img src="./logo.jpg" alt="HelmutReads" className="h-14 w-auto" />
+          {/* Lead: the method, stated once, briefly. Logged-out visitors get the landing page instead. */}
+          <header className={`pb-2 pt-6${me ? "" : " text-center"}`}>
+            <img src="./logo.jpg" alt="HelmutReads" className={me ? "h-14 w-auto" : "mx-auto h-24 w-auto"} />
+            {me && (
+              <>
             <p className="font-display text-xl leading-snug text-[var(--text)] mt-3">
               Drop a photo of a plate. It gets transcribed blind — from the
               photo alone — and only then checked against what's published.
@@ -1356,6 +1512,8 @@ export function App() {
               Named for Hellmut Lehmann-Haupt, designer of the H.P. Kraus
               catalogues.
             </p>
+              </>
+            )}
             {me && (
               <div className="mt-3 flex items-center gap-3 text-sm text-[var(--dim)]">
                 <span>
@@ -1396,7 +1554,7 @@ export function App() {
           )}
 
           {meQuery.data && !me && (
-            <LoginScreen
+            <LandingScreen
               onDone={() => {
                 queryClient.invalidateQueries({ queryKey: ["me"] });
                 queryClient.invalidateQueries({ queryKey: ["runs"] });
@@ -1468,7 +1626,11 @@ export function App() {
         </main>
       </div>
 
-
+      <footer className="border-t border-[var(--border)] px-4 py-5 text-center text-xs text-[var(--dim)]">
+        <a href="/terms.html" className="underline underline-offset-2 hover:text-[var(--text)]">Terms</a><span aria-hidden="true"> · </span><a href="/privacy.html" className="underline underline-offset-2 hover:text-[var(--text)]">Privacy</a><span aria-hidden="true"> · </span><a href="/expedition" className="underline underline-offset-2 hover:text-[var(--text)]">Expeditions</a>
+        <span aria-hidden="true"> · </span>
+        <a href="mailto:thomas@operationmoonworks.com" className="underline underline-offset-2 hover:text-[var(--text)]">Support</a>
+      </footer>
     </div>
   );
 }
